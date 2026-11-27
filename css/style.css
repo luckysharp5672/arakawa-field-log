@@ -64,8 +64,8 @@ body.guest { padding-bottom: 84px; }
 input[type=text], input:not([type]), input[type=password], textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; background: #fff; font-size: 16px; }
 textarea { resize: vertical; line-height: 1.6; }
 input:focus, textarea:focus { outline: 2px solid var(--sky); border-color: var(--sky); }
-.icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-.ico { font-size: 1.5em; aspect-ratio: 1; border: 2px solid transparent; background: var(--bg); border-radius: 10px; padding: 0; }
+.icons { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.ico { font-size: 1.35em; aspect-ratio: 1; min-width: 0; border: 2px solid transparent; background: var(--bg); border-radius: 10px; padding: 0; }
 .ico.on { border-color: var(--theme); background: var(--yellow); }
 .warn { background: #FFF7E0; border: 1px solid #E8C96A; border-radius: 10px; padding: 12px; margin: 12px 0; line-height: 1.6; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
