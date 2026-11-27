@@ -70,6 +70,16 @@ window.Model = (function () {
     return { people, posts: list, visible: list.filter((p) => !p.hidden), total: rows.length, state };
   }
 
+  // 操作の直後に使う。定期の更新と重なっていたら、終わるのを待ってからもう一度取りにいく
+  async function syncNow() {
+    for (let i = 0; i < 40; i++) {
+      const r = await sync();
+      if (r !== null) return r;
+      await new Promise((res) => setTimeout(res, 250));
+    }
+    return null;
+  }
+
   function photo(id) {
     if (photos[id]) return Promise.resolve(photos[id]);
     if (!photoWait[id]) {
@@ -99,7 +109,7 @@ window.Model = (function () {
   function onChange(fn) { listeners.push(fn); }
   function forceRebuild() { const m = build(); listeners.forEach((fn) => fn(m)); }
 
-  return { sync, onChange, build, spots, spotById, photo, setPhoto, cachedPhoto, fillPhotos, forceRebuild, get state() { return state; } };
+  return { sync, syncNow, onChange, build, spots, spotById, photo, setPhoto, cachedPhoto, fillPhotos, forceRebuild, get state() { return state; } };
 })();
 
 // 共通の小物

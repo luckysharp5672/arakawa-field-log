@@ -188,7 +188,7 @@ window.Host = (function () {
     const p = model && model.posts.find((x) => x.id === id);
     const m = $('#modal');
     if (!p) { closeModal(); return; }
-    const html = `<div class="mback" data-k="close"><div class="mbox" onclick="event.stopPropagation()">
+    const html = `<div class="mback"><div class="mbox">
       ${cardHtml(p, true)}
       <div class="mfoot">${p.gps ? `<span class="muted small">📍 GPS（誤差 約${Math.round(p.acc || 0)}m）</span>` : ''}
       <button class="hbtn" data-hide="${p.id}" data-on="${p.hidden ? 0 : 1}">${p.hidden ? 'スクリーンに戻す' : 'スクリーンから隠す'}</button><button class="hbtn" data-k="close">閉じる（Esc）</button></div></div></div>`;
@@ -203,7 +203,7 @@ window.Host = (function () {
     const m = $('#modal');
     m.dataset.panel = '1'; delete m.dataset.id;
     const rows = model.posts.slice().reverse().map((p) => `<tr class="${p.hidden ? 'hid' : ''}"><td>${U.hm(p.ts)}</td><td>${esc(p.icon)} ${esc(p.name)}</td><td>${esc((C.SENSES[p.sense] || {}).label)}</td><td class="t">${esc(U.titleOf(p))}<br><small>${esc(p.text)}</small></td><td>${esc(p.spotName)}${p.gps ? ' 📍' : ''}</td><td><button class="hbtn small" data-hide="${p.id}" data-on="${p.hidden ? 0 : 1}">${p.hidden ? '戻す' : '隠す'}</button></td></tr>`).join('');
-    const html = `<div class="mback" data-k="close"><div class="mbox wide" onclick="event.stopPropagation()">
+    const html = `<div class="mback"><div class="mbox wide">
       <h2>管理</h2>
       <div class="prow">
         <button class="hbtn" data-k="adjust">${MapV.adjusting() ? '✔ スポット調整中（地図のピンをドラッグ）' : 'スポットの位置を直す'}</button>
@@ -262,7 +262,7 @@ window.Host = (function () {
   async function hostCall(req) {
     const r = await Api.call(Object.assign({ key }, req));
     if (!r.ok) U.toast(r.error, true);
-    await Model.sync();
+    await Model.syncNow();
     return r;
   }
 
@@ -275,6 +275,7 @@ window.Host = (function () {
     const o = t.closest('[data-open]'); if (o) return openModal(o.dataset.open);
     if (t.closest('#autobtn')) return toggleAuto();
     if (t.closest('#cqr')) return $('#cqr').classList.toggle('big');
+    if (t.classList.contains('mback')) return closeModal(); // 背景（暗いところ）をクリックしたら閉じる
     const k = t.closest('[data-k]'); if (!k) return;
     const c = k.dataset.k;
     if (c === 'close') closeModal();

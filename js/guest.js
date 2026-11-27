@@ -88,7 +88,7 @@ window.Guest = (function () {
     if (!r.ok) { if (r.taken) renderJoin(name); else U.toast(r.error, true); return; }
     if (r.pid !== pid) { pid = r.pid; LS.set('g.pid', pid); }
     $('#main').innerHTML = '';
-    await Model.sync();
+    await Model.syncNow();
   }
 
   // ---------- きろく（書く） ----------
@@ -213,7 +213,7 @@ window.Guest = (function () {
     $('#sheet').innerHTML = `<div class="sent" data-x="closesheet"><div class="sentbox"><div class="big">${s.icon}</div><b>送りました！</b><p>スクリーンの森に${esc(s.done)}</p><button class="btn">続けて書く</button></div></div>`;
     renderWrite();
     window.scrollTo(0, 0);
-    Model.sync();
+    Model.syncNow();
   }
 
   // ---------- みんな ----------
@@ -278,14 +278,14 @@ window.Guest = (function () {
       const b = rb.querySelector('b'); b.textContent = Math.max(0, (Number(b.textContent) || 0) + (on ? 1 : -1)) || '';
       const r = await Api.call({ action: 'react', pid, id, type, on });
       if (!r.ok) U.toast(r.error, true);
-      Model.sync();
+      Model.syncNow();
       return;
     }
     const del = t.closest('[data-del]');
     if (del) {
       if (!confirm('この記録を消しますか？（スクリーンからも消えます）')) return;
       const r = await Api.call({ action: 'del', pid, id: del.dataset.del });
-      if (!r.ok) U.toast(r.error, true); else Model.sync();
+      if (!r.ok) U.toast(r.error, true); else Model.syncNow();
       return;
     }
     if (!x) return;
