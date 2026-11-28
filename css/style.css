@@ -168,6 +168,13 @@ body.host { overflow: hidden; height: 100vh; }
 .bubwrap.new .bub { animation: rise 1.2s cubic-bezier(.2,1.6,.4,1); }
 @keyframes rise { 0% { transform: translateY(30px) scale(0); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
 .leaflet-control-layers { font-family: var(--sans); }
+.wlegend { background: rgba(255,255,255,.94); border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-family: var(--sans); font-size: 13px; line-height: 1.5; min-width: 220px; }
+.wlegend b { color: var(--theme); display: block; margin-bottom: 4px; }
+.wlegend div { display: flex; align-items: center; gap: 8px; }
+.wlegend i { width: 44px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.wlegend label { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); }
+.wlegend input { flex: 1; }
+.wlegend small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
 
 /* 森 */
 .forestwrap { position: absolute; inset: 0; overflow: hidden; background: #EFF5F5; }

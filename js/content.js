@@ -57,6 +57,21 @@ window.CONTENT = {
     [42, '🐟', 'river'], [50, '🦌', 'land'], [60, '🦋', 'air']
   ],
 
+  // 投影画面の地図に重ねる「水の浸み込みやすさマップ」（長谷川怜思氏／八千代エンジニヤリング）
+  //   元：SHIMIKOMI_YOKOZE_CHICHIBU.tif（JGD2011 平面直角IX系）→ tools/make_tiles.py でタイルにした（2026-11-28）
+  WATER_MAP: {
+    name: '水の浸み込みやすさ',
+    url: 'tiles/shimikomi/{z}/{x}/{y}.webp',
+    bounds: [[35.978351, 139.065115], [36.009618, 139.113048]],
+    minNativeZoom: 12, maxNativeZoom: 17, opacity: 0.75,
+    attribution: '水の浸み込みやすさマップ：基盤地図情報（5m・10mメッシュ標高）、地理院地図「淡色地図」を用いて八千代エンジニヤリング（株）が作成',
+    legend: [
+      ['linear-gradient(90deg,#E0603A,#E8C33A)', '水が浸み込みやすい土地'],
+      ['linear-gradient(90deg,#7CC84A,#2F8FB0,#2B4A9A)', '水が湧きだしやすい土地'],
+      ['linear-gradient(90deg,#222,#999)', '硬い岩盤が露出する土地']
+    ]
+  },
+
   // 発見カードのレア度：★1 から、わかる！1点・おっ！2点の合計3点ごとに★が1つ増える（最大★5）
   rarity(w, o) { return Math.min(5, 1 + Math.floor((w + o * 2) / 3)); }
 };

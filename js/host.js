@@ -1,7 +1,7 @@
 // ============================================================
 // 投影画面（PC）。4つの見せ方を切り替える：
 //   1 地図（空間マッピング）／2 森（メタファー可視化）／3 図鑑（発見カード）／4 マトリクス（視点のズレ）
-// キー：1〜4 画面、A 自動切替、D 日の切替、Q 参加QRを大きく、K 管理、F 全画面、Esc 閉じる
+// キー：1〜4 画面、A 自動切替、W 浸み込みやすさマップ、D 日の切替、Q 参加QRを大きく、K 管理、F 全画面、Esc 閉じる
 // ============================================================
 window.Host = (function () {
   const C = window.CONTENT;
@@ -294,6 +294,7 @@ window.Host = (function () {
     const k = e.key.toLowerCase();
     if (k >= '1' && k <= '4') setView(VIEWS[Number(k) - 1][0]);
     else if (k === 'a') toggleAuto();
+    else if (k === 'w' && MapV.water) { const m = MapV.water._map; if (m) m.removeLayer(MapV.water); else MapV.water.addTo(MapV.leaflet()); }
     else if (k === 'd') setDay((day + 1) % 3);
     else if (k === 'q') $('#cqr').classList.toggle('big');
     else if (k === 'k') renderPanel();
@@ -314,7 +315,24 @@ window.Host = (function () {
       const shade = gsi('hillshademap', 'png', { opacity: 0.35, maxNativeZoom: 16 }).addTo(map);
       const relief = gsi('relief', 'png', { opacity: 0.45, maxNativeZoom: 15 });
       const photo = gsi('seamlessphoto', 'jpg');
-      L.control.layers({ '淡色地図': pale, '写真': photo }, { '陰影起伏': shade, '色別標高': relief }, { collapsed: false, position: 'topleft' }).addTo(map);
+      const WM = C.WATER_MAP;
+      const water = L.tileLayer(WM.url, { attribution: WM.attribution, bounds: L.latLngBounds(WM.bounds), minNativeZoom: WM.minNativeZoom, maxNativeZoom: WM.maxNativeZoom, maxZoom: 19, opacity: WM.opacity, zIndex: 5 });
+      L.control.layers({ '淡色地図': pale, '写真': photo }, { [WM.name]: water, '陰影起伏': shade, '色別標高': relief }, { collapsed: false, position: 'topleft' }).addTo(map);
+      // 凡例と濃さ（浸み込みやすさマップを出しているときだけ）
+      const lg = L.control({ position: 'topleft' });
+      lg.onAdd = () => {
+        const d = L.DomUtil.create('div', 'wlegend');
+        d.innerHTML = `<b>${esc(WM.name)}マップ</b>` + WM.legend.map(([bg, t]) => `<div><i style="background:${bg}"></i>${esc(t)}</div>`).join('') +
+          `<label>濃さ <input type="range" min="0.2" max="1" step="0.05" value="${WM.opacity}"></label><small>長谷川怜思氏（八千代エンジニヤリング）作成</small>`;
+        L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+        d.querySelector('input').addEventListener('input', (e) => water.setOpacity(Number(e.target.value)));
+        return d;
+      };
+      map.on('layeradd', (e) => { if (e.layer === water) lg.addTo(map); });
+      map.on('layerremove', (e) => { if (e.layer === water) lg.remove(); });
+      water.addTo(map);
+      MapV.water = water;
+      window.FieldMap = map; // 確認用（ブラウザの開発ツールから地図を動かせる）
       spotLayer = L.layerGroup().addTo(map);
       layer = L.layerGroup().addTo(map);
       drawSpots();
@@ -373,7 +391,7 @@ window.Host = (function () {
     function resize() { if (map) setTimeout(() => map.invalidateSize(), 50); }
     function setAdjust(on) { adjust = on; spotSig = ''; if (model) update(list); }
     function clear() { if (layer) layer.clearLayers(); Object.keys(marks).forEach((k) => delete marks[k]); }
-    return { init, update: (p) => update(p), fitDay, resize, setAdjust, adjusting: () => adjust, clear };
+    return { init, leaflet: () => map, update: (p) => update(p), fitDay, resize, setAdjust, adjusting: () => adjust, clear };
   })();
 
   return { start };
