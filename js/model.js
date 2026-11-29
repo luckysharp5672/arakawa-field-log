@@ -80,10 +80,19 @@ window.Model = (function () {
     return null;
   }
 
+  // 写真の読み込みは同時に4件まで（図鑑で全件を出したときに GAS へ一度に押し寄せないように）
+  let running = 0;
+  const waiting = [];
+  function limited(fn) {
+    return new Promise((resolve) => {
+      const go = () => { running++; fn().then((r) => { running--; resolve(r); if (waiting.length) waiting.shift()(); }); };
+      if (running < 4) go(); else waiting.push(go);
+    });
+  }
   function photo(id) {
     if (photos[id]) return Promise.resolve(photos[id]);
     if (!photoWait[id]) {
-      photoWait[id] = Api.call({ action: 'photo', id }).then((r) => {
+      photoWait[id] = limited(() => Api.call({ action: 'photo', id })).then((r) => {
         if (r.ok && r.data) photos[id] = r.data;
         else delete photoWait[id]; // 失敗したら次の機会にもう一度
         return photos[id] || '';

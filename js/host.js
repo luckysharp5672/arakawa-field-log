@@ -44,7 +44,7 @@ window.Host = (function () {
       <main class="h-stage">
         <section class="view" id="v-map"><div id="map"></div><aside class="feed" id="mapfeed"></aside></section>
         <section class="view" id="v-forest"><div class="forestwrap" id="forestwrap"></div></section>
-        <section class="view" id="v-cards"><div class="cardbar"><b>発見カード図鑑</b><span class="muted">レア度は「わかる！」1点・「おっ！」2点、3点ごとに★が増える</span><div class="seg" id="sorts"><button data-sort="new">新しい順</button><button data-sort="rare">レア度順</button></div></div><div class="cards" id="cards"></div></section>
+        <section class="view" id="v-cards"><div class="cardbar"><b>発見カード図鑑</b><span class="muted" id="cardcount"></span><span class="muted">レア度は「わかる！」1点・「おっ！」2点、3点ごとに★が増える</span><div class="seg" id="sorts"><button data-sort="new">新しい順</button><button data-sort="rare">レア度順</button></div></div><div class="cards" id="cards"></div></section>
         <section class="view" id="v-matrix"><div class="mxwrap"><div class="mx" id="mx"></div><aside class="mxside" id="mxside"></aside></div></section>
       </main>
       <div class="corner-qr" id="cqr" title="Q"></div>
@@ -136,9 +136,9 @@ window.Host = (function () {
     let a = list.slice();
     if (cardSort === 'rare') a.sort((x, y) => (y.rarity - x.rarity) || ((y.wakaru.length + y.oh.length * 2) - (x.wakaru.length + x.oh.length * 2)) || y.ts - x.ts);
     else a.reverse();
-    const shown = a.slice(0, 30);
-    const html = shown.map((p) => cardHtml(p)).join('') + (a.length > shown.length ? `<p class="muted more">ほか ${a.length - shown.length} 件</p>` : '') || '<p class="muted empty">まだ記録がありません。QRを読んで送ってみてください</p>';
+    const html = a.map((p) => cardHtml(p)).join('') || '<p class="muted empty">まだ記録がありません。QRを読んで送ってみてください</p>';
     setHTML($('#cards'), html);
+    $('#cardcount').textContent = `全${a.length}枚`;
     document.querySelectorAll('#sorts button').forEach((b) => b.classList.toggle('on', b.dataset.sort === cardSort));
   }
 
