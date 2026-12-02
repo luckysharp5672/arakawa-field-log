@@ -14,6 +14,18 @@ window.Guest = (function () {
   let model = null, sending = false, feedDay = LS.get('g.feedDay', 0);
   const emptyDraft = () => ({ text: '', title: '', sense: '', spot: '', gps: null, mx: null, my: null, photo: '' });
   let draft = Object.assign(emptyDraft(), LS.get('g.draft', {}));
+  // 次のフィールドワークのお題（?odai=water,soil）。開いたときに覚えておき、閉じるまで出す
+  let odai = (function () {
+    const q = (new URLSearchParams(location.search).get('odai') || '').split(',').filter((k) => C.ODAI && C.ODAI[k]).slice(0, 3);
+    if (q.length) { LS.set('g.odai', q); return q; }
+    return (LS.get('g.odai', []) || []).filter((k) => C.ODAI && C.ODAI[k]);
+  })();
+  function odaiBox() {
+    if (!odai.length) return '';
+    return `<section class="gcard odai"><p class="kicker">次のフィールドワークのお題（TANIMORI から）</p>
+      ${odai.map((k) => `<div class="odai-item"><b>${esc(C.ODAI[k].title)}</b><small>${esc(C.ODAI[k].hint)}</small></div>`).join('')}
+      <button class="link small" data-x="odaiclose">お題を閉じる</button></section>`;
+  }
   let joinIcon = C.ICONS[Math.floor(Math.random() * C.ICONS.length)];
 
   function today() {
@@ -103,7 +115,7 @@ window.Guest = (function () {
   }
   function renderWrite() {
     const A = C.AXES;
-    $('#main').innerHTML = `<div id="form">
+    $('#main').innerHTML = `<div id="form">${odaiBox()}
       <section class="gcard step">
         <h3><span class="n">1</span>どこで？</h3>
         <button class="btn block ghost" data-x="gps" id="gpsbtn">📍 いまの場所を使う</button>
@@ -300,6 +312,7 @@ window.Guest = (function () {
     else if (k === 'padclear') { draft.mx = draft.my = null; saveDraft(); $('#paddot').hidden = true; $('#padclear').hidden = true; }
     else if (k === 'send') send();
     else if (k === 'closesheet') $('#sheet').innerHTML = '';
+    else if (k === 'odaiclose') { odai = []; LS.set('g.odai', []); const b = document.querySelector('.odai'); if (b) b.remove(); }
   }
 
   return { start };

@@ -300,3 +300,11 @@ body.host { overflow: hidden; height: 100vh; }
 .ptable tr.hid { opacity: .45; }
 .pad { padding: 0; }
 p.pad { padding: 20px; }
+
+/* 次のフィールドワークのお題（TANIMORI から） */
+.gcard.odai { background: #FFFBE6; border-color: #E6D27A; }
+.odai .kicker { color: #8A7A12; font-weight: 700; margin: 0 0 6px; }
+.odai-item { padding: 6px 0; border-top: 1px dashed #E6D27A; }
+.odai-item:first-of-type { border-top: 0; }
+.odai-item b { display: block; color: var(--theme); }
+.odai-item small { color: var(--ink-2); line-height: 1.6; }
